@@ -1,0 +1,84 @@
+name: Pinterest Amazon Affiliate Autopilot
+
+on:
+  schedule:
+    # Publishes 1 fresh Pin 3x daily at staggered UTC slots
+    - cron: "17 13,18,23 * * *"
+    # Refreshes OAuth tokens automatically on the 1st and 15th of every month
+    - cron: "15 2 1,15 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run mode: publish or refresh-token"
+        default: "publish"
+        required: false
+      pins_count:
+        description: "Number of pins to publish in this manual run"
+        default: "1"
+        required: false
+
+concurrency:
+  group: pinterest-state-lock
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.event.schedule != '15 2 1,15 * * *' && (github.event.inputs.mode == '' || github.event.inputs.mode == 'publish')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Discover Product, Render Pin, QA & Publish
+        env:
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_ENV: ${{ secrets.PINTEREST_ENV }}
+          PINTEREST_BOARD_ID: ${{ secrets.PINTEREST_BOARD_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          AMAZON_ASSOCIATE_TAG: ${{ secrets.AMAZON_ASSOCIATE_TAG }}
+          AMAZON_DOMAIN: "amazon.in"           # Use "amazon.com" for US Associates or "amazon.in" for India Associates
+          AMAZON_NICHE: "home organization"    # Match this to your Pinterest board topic
+          AMAZON_CCC_CATEGORY: "home-garden"   # RSS fallback category for US/UK/CA/DE/AU
+          PINS_COUNT: ${{ github.event.inputs.pins_count || '1' }}
+        run: python main.py --mode publish --count "$PINS_COUNT"
+
+      - name: Commit updated pin ledger
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add state/pin_ledger.json
+          git diff --staged --quiet || git commit -m "chore(state): log published pin [skip ci]"
+          git pull --rebase
+          git push
+
+  refresh-oauth:
+    if: github.event.schedule == '15 2 1,15 * * *' || github.event.inputs.mode == 'refresh-token'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Rotate Pinterest OAuth Secrets
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_PAT }}
+          PINTEREST_CLIENT_ID: ${{ secrets.PINTEREST_CLIENT_ID }}
+          PINTEREST_CLIENT_SECRET: ${{ secrets.PINTEREST_CLIENT_SECRET }}
+          PINTEREST_REFRESH_TOKEN: ${{ secrets.PINTEREST_REFRESH_TOKEN }}
+          PINTEREST_ENV: ${{ secrets.PINTEREST_ENV }}
+        run: python main.py --mode refresh-token
