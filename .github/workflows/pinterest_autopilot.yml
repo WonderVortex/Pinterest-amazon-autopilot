@@ -45,8 +45,8 @@ jobs:
           PINTEREST_BOARD_ID: ${{ secrets.PINTEREST_BOARD_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-          AMAZON_ASSOCIATE_TAG: ${{ secrets.AMAZON_ASSOCIATE_TAG }}
-          AMAZON_DOMAIN: "amazon.in"           # Use "amazon.com" for US Associates or "amazon.in" for India Associates
+          _ASSOCIATE_TAG: ${{ secrets.AMAZON_ASSOCIATE_TAG }}
+          AMAZON_DOMAIN: "amazon.com"           # Use "amazon.com" for US Associates or "amazon.in" for India Associates
           AMAZON_NICHE: "home organization"    # Match this to your Pinterest board topic
           AMAZON_CCC_CATEGORY: "home-garden"   # RSS fallback category for US/UK/CA/DE/AU
           PINS_COUNT: ${{ github.event.inputs.pins_count || '1' }}
