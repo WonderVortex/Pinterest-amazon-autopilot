@@ -1,0 +1,23 @@
+{
+  "products": [
+    {
+      "id": "backup_001",
+      "asin": "B08EXAMPLE1",
+      "product_name": "Clear Stackable Pantry Organizer Bins",
+      "niche": "home organization",
+      "keywords": [
+        "small pantry organization ideas",
+        "clear kitchen storage containers",
+        "minimalist kitchen storage"
+      ],
+      "pexels_query": "organized minimalist kitchen pantry aesthetic",
+      "board_id": "USE_ENV_BOARD_ID",
+      "affiliate_url": "USE_AUTO_TAG",
+      "benefits": [
+        "clear stackable containers for instant visibility",
+        "fits narrow shelves and deep cabinets",
+        "durable everyday home organization upgrade"
+      ]
+    }
+  ]
+}
